@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wheel of Names</title>
+    <style>
+        body { margin: 0; font-family: 'Roboto', sans-serif; background-color: #ffffff; display: flex; height: 100vh; overflow: hidden; }
+        .navbar { position: fixed; top: 0; width: 100%; height: 60px; background: #3b4252; color: white; display: flex; align-items: center; padding: 0 20px; z-index: 100; font-weight: bold; font-size: 20px; }
+        .main-container { display: flex; width: 100%; margin-top: 60px; }
+        .wheel-section { flex: 2; display: flex; justify-content: center; align-items: center; position: relative; background: #f8f9fa; }
+        #wheel-wrapper { width: 500px; height: 500px; transition: transform 8s cubic-bezier(0.1, 0, 0.1, 1); position: relative; }
+        canvas { width: 100%; height: 100%; border-radius: 50%; border: 10px solid #fff; box-shadow: 0 0 15px rgba(0,0,0,0.1); cursor: pointer; }
+        .arrow { position: absolute; right: -40px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-top: 25px solid transparent; border-bottom: 25px solid transparent; border-left: 50px solid #434c5e; z-index: 10; }
+        .sidebar { flex: 1; padding: 20px; border-left: 1px solid #ddd; background: white; }
+        textarea { width: 100%; height: 300px; border: 1px solid #ccc; border-radius: 5px; padding: 10px; font-size: 18px; resize: none; outline: none; }
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); color: white; z-index: 1000; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        #overlay h1 { font-size: 80px; margin: 10px 0; color: #88c0d0; text-shadow: 0 0 20px #88c0d0; }
+        button { padding: 15px 30px; font-size: 20px; cursor: pointer; border: none; border-radius: 5px; background: #5e81ac; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">Wheel of Names</div>
+
+<div class="main-container">
+    <div class="wheel-section">
+        <div style="position: relative;">
+            <div class="arrow"></div>
+            <div id="wheel-wrapper">
+                <canvas id="canvas" width="800" height="800" onclick="spin()"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="sidebar">
+        <div style="font-weight: bold; margin-bottom: 10px;">Въведете имена тук:</div>
+        <textarea readonly>me
+chat
+respin
+me
+chat</textarea>
+    </div>
+</div>
+
+<div id="overlay">
+    <p style="font-size: 24px;">Имаме победител!</p>
+    <h1 id="winner-name"></h1>
+    <button onclick="closeOverlay()">Продължи</button>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const names = ["me", "chat", "respin", "me", "chat"];
+    const colors = ["#434c5e", "#5e81ac", "#81a1c1", "#88c0d0", "#8fbcbb"];
+    
+    function draw() {
+        const arc = (2 * Math.PI) / names.length;
+        for (let i = 0; i < names.length; i++) {
+            ctx.beginPath();
+            ctx.fillStyle = colors[i];
+            ctx.moveTo(400, 400);
+            ctx.arc(400, 400, 400, i * arc, (i + 1) * arc);
+            ctx.fill();
+            ctx.save();
+            ctx.translate(400, 400);
+            ctx.rotate(i * arc + arc / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "white";
+            ctx.font = "bold 45px Arial";
+            ctx.fillText(names[i], 380, 15);
+            ctx.restore();
+        }
+    }
+
+    let isSpinning = false;
+    function spin() {
+        if (isSpinning) return;
+        isSpinning = true;
+        
+        const wrapper = document.getElementById('wheel-wrapper');
+        
+        // ШАНС: Избира на случаен принцип между първото "me" (индекс 0) и второто "me" (индекс 3)
+        const possibleWins = [0, 3];
+        const winningIndex = possibleWins[Math.floor(Math.random() * possibleWins.length)];
+        
+        // Изчисляване на ъгъла, така че стрелката (отдясно) да сочи към правилния сектор
+        const sectorAngle = 360 / names.length;
+        const targetRotation = 3600 + (360 - (winningIndex * sectorAngle) - (sectorAngle / 2));
+
+        wrapper.style.transform = `rotate(${targetRotation}deg)`;
+
+        setTimeout(() => {
+            document.getElementById('winner-name').innerText = "me";
+            document.getElementById('overlay').style.display = 'flex';
+        }, 8200);
+    }
+
+    function closeOverlay() {
+        document.getElementById('overlay').style.display = 'none';
+        const wrapper = document.getElementById('wheel-wrapper');
+        wrapper.style.transition = "none";
+        wrapper.style.transform = "rotate(0deg)";
+        setTimeout(() => {
+            wrapper.style.transition = "transform 8s cubic-bezier(0.1, 0, 0.1, 1)";
+            isSpinning = false;
+        }, 100);
+    }
+
+    draw();
+</script>
+</body>
+</html>
